@@ -16,6 +16,7 @@
     @media(max-width:380px){.person{grid-template-columns:18px 26px minmax(42px,.8fr) 26px minmax(96px,1.5fr) 22px;gap:4px;padding:12px 8px}.person .person-number{width:18px}.person .rate-btn{width:26px;height:38px;font-size:20px}.person .amount-input{font-size:18px}.person .person-result{font-size:14px}.person .remove-btn{width:22px}}
     .rate-card{display:grid;grid-template-columns:22px 32px minmax(48px,.8fr) 32px minmax(104px,1.5fr) 24px;gap:6px;align-items:center;padding:14px 10px;border-radius:12px}.rate-card .person-number{width:22px;height:28px;font-size:11px}.rate-per-unit{min-width:0;font-size:15px;font-weight:650;color:var(--green);text-align:center;white-space:nowrap;background:#edf1e7;border-radius:7px;padding:7px 4px}.compact-rate-title{margin:0;font-size:15px;white-space:nowrap}.rate-card .rate-btn{width:32px;height:40px;font-size:23px;border-radius:8px}.rate-number-wrap{width:100%;display:flex;flex-direction:column;align-items:center;min-width:0}.rate-number-label{font-size:10px;line-height:1.2;color:var(--muted)}.rate-card .rate-input{font-size:22px;letter-spacing:-.03em;line-height:1.2}.rate-card .rate-error{grid-column:1/-1;margin-top:0}
     @media(max-width:380px){.rate-card{grid-template-columns:18px 26px minmax(42px,.8fr) 26px minmax(96px,1.5fr) 22px;gap:4px;padding:12px 8px}.rate-card .person-number{width:18px}.rate-card .rate-btn{width:26px;height:38px;font-size:20px}.rate-card .rate-input{font-size:18px}.rate-per-unit{font-size:14px}}
+    output.rate-input,output.amount-input{display:block;cursor:default}
     .shell{padding-top:24px}
     @media(prefers-reduced-motion:reduce){button{transition:none}}
   </style>
@@ -29,7 +30,7 @@
         <div class="card rate-card">
           <span class="person-number" aria-label="匯率編號 00">00</span>
           <button class="rate-btn" type="button" data-rate="-100" aria-label="匯率減少 100" title="每次減少 100">−</button>
-          <div class="rate-number-wrap"><input id="rate" class="rate-input" type="number" inputmode="none" readonly tabindex="-1" min="1" max="999999999" step="1" value="8000" aria-describedby="rate-hint rate-error"></div>
+          <div class="rate-number-wrap"><output id="rate" class="rate-input" aria-describedby="rate-hint rate-error">8000</output></div>
           <button class="rate-btn" type="button" data-rate="100" aria-label="匯率增加 100" title="每次增加 100">＋</button>
           <span class="rate-per-unit">＝ 1元台幣</span>
           <span class="visually-hidden" id="rate-hint">每次加減 100</span>
@@ -134,7 +135,7 @@
         const row = document.createElement('article');
         row.className = 'card person';
         row.id = person.id;
-        row.innerHTML = `<span class="person-number" aria-label="第 ${index + 1} 位">${String(index + 1).padStart(2, '0')}</span><button type="button" class="rate-btn" data-step="-5000" aria-label="第 ${index + 1} 位台幣減少 50 元" title="減少 50 元">−</button><div class="money-input-wrap"><input id="amount-${person.id}" class="amount-input" type="number" inputmode="none" readonly tabindex="-1" min="0" max="1000000" step="50" aria-label="第 ${index + 1} 位可收台幣" aria-describedby="error-${person.id}"></div><button type="button" class="rate-btn" data-step="5000" aria-label="第 ${index + 1} 位台幣增加 50 元" title="增加 50 元">＋</button><span class="person-result" aria-label="換算遊戲幣">0 萬</span><button type="button" class="remove-btn" data-remove aria-label="移除第 ${index + 1} 位"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button><div class="row-error" id="error-${person.id}" role="status"></div>`;
+        row.innerHTML = `<span class="person-number" aria-label="第 ${index + 1} 位">${String(index + 1).padStart(2, '0')}</span><button type="button" class="rate-btn" data-step="-5000" aria-label="第 ${index + 1} 位台幣減少 50 元" title="減少 50 元">−</button><div class="money-input-wrap"><output id="amount-${person.id}" class="amount-input" aria-label="第 ${index + 1} 位可收台幣" aria-describedby="error-${person.id}">500</output></div><button type="button" class="rate-btn" data-step="5000" aria-label="第 ${index + 1} 位台幣增加 50 元" title="增加 50 元">＋</button><span class="person-result" aria-label="換算遊戲幣">0 萬</span><button type="button" class="remove-btn" data-remove aria-label="移除第 ${index + 1} 位"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button><div class="row-error" id="error-${person.id}" role="status"></div>`;
         row.querySelector('.amount-input').value = person.twdCents / 100;
         if (invalidPeople.has(person.id)) {
           row.querySelector('.amount-input').value = drafts.get(person.id) ?? '';
@@ -170,7 +171,6 @@
         state.people.push(newPerson());
         renderPeople();
         const amountInput = $('#people').lastElementChild.querySelector('.amount-input');
-        amountInput.focus({ preventScroll: true });
         amountInput.scrollIntoView({ block: 'nearest', behavior: 'auto' });
       }
     });
